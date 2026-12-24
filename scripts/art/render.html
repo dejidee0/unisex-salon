@@ -1,0 +1,330 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Loc renderer</title>
+<script>
+  // Draws locs fibre by fibre. No photograph, no AI model, no person.
+  // Everything is seeded, so the same call always gives the same picture.
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const mix = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  function noise1(seed) {
+    const r = rng(seed);
+    const v = Array.from({ length: 1024 }, r);
+    return (x) => {
+      const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f);
+      return mix(v[i & 1023], v[(i + 1) & 1023], s);
+    };
+  }
+
+  function noise2(seed) {
+    const r = rng(seed), v = new Float32Array(65536).map(() => r());
+    return (x, y) => {
+      const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j;
+      const s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g);
+      const at = (p, q) => v[((q & 255) << 8) | (p & 255)];
+      return mix(mix(at(i, j), at(i + 1, j), s), mix(at(i, j + 1), at(i + 1, j + 1), s), t);
+    };
+  }
+
+  // Colours run from shadow to the fibre that catches the light. Black hair stays black.
+  const DARK = { lo: [9, 7, 6], mid: [54, 40, 32], hi: [226, 190, 156] };
+  const HONEY = { lo: [30, 14, 4], mid: [146, 84, 28], hi: [255, 205, 128] };
+  function tone(p, l) {
+    const [a, b, t] = l < 0.4 ? [p.lo, p.mid, l / 0.4] : [p.mid, p.hi, (l - 0.4) / 0.6];
+    return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+  }
+
+  // A straight loc, lit from the upper left. Width includes room for flyaways.
+  // The body is a lit height map: a tube, the ridges left by palm-rolling, lumps, then felted hair.
+  function locTexture({ width = 220, length = 3600, seed = 1, honeyFrom = 2, taper = true }) {
+    const c = canvas(width, length), g = c.getContext("2d");
+    const r = rng(seed), wob = noise1(seed + 11), side = noise1(seed + 37);
+    const n1 = noise2(seed + 101), n2 = noise2(seed + 202), n3 = noise2(seed + 303);
+    const cx = width / 2, R0 = width * 0.37, U = 1 / width;
+    const radius = (y) => {
+      const t = y / length;
+      let k = 0.84 + 0.2 * wob(y * U * 1.25) + 0.09 * wob(400 + y * U * 4.2);
+      const left = (length - y) / (width * 0.62);
+      if (taper && left < 1) k *= Math.sqrt(clamp(1 - (1 - left) ** 2.4)) * 0.97 + 0.03;
+      return R0 * k;
+    };
+    const centre = (y) => cx + (side(y * U * 0.7) - 0.5) * width * 0.1;
+    const honeyAt = (y, j) => clamp((y / length - honeyFrom) / 0.14 + j);
+
+    // Surface height at angle phi (-1..1 across the front) and distance v along the loc.
+    const bumps = (phi, v) => {
+      const roll = v * 1.15 + phi * 0.95;
+      const warp = (n1(phi * 3 + 9, v * 2.2) - 0.5) * 1.1;
+      const ridge = 1 - Math.abs(2 * n2(roll * 1.5 + warp, phi * 0.8 - v * 0.35 + 40) - 1);
+      const lump = n1(phi * 2.6 + 70, v * 2.1);
+      const mat = n3(phi * 11 + v * 5 + warp * 3, v * 13 - phi * 4);
+      const felt = n2(phi * 30 + v * 9 + mat * 3, v * 34 + mat * 4);
+      const fuzz = n3(phi * 74 + mat * 6, v * 82 + felt * 3);
+      return ridge * 0.125 + lump * 0.05 + mat * 0.066 + felt * 0.04 + fuzz * 0.021;
+    };
+
+    const img = g.createImageData(width, length), px = img.data, light = new Float32Array(width * length);
+    const e = 0.006;
+    for (let y = 0; y < length; y++) {
+      const R = radius(y), x0 = centre(y), v = y * U, slope = (radius(y + 2) - radius(y - 2)) / 4;
+      for (let x = Math.max(0, Math.floor(x0 - R - 2)); x < Math.min(width, x0 + R + 2); x++) {
+        const q = (x - x0) / R;
+        if (Math.abs(q) >= 1) continue;
+        const phi = Math.asin(q), h = bumps(phi, v);
+        const du = (bumps(phi + e, v) - h) / e, dv = (bumps(phi, v + e) - h) / e;
+        // Tilt the tube's own normal by the bumps.
+        const ang = phi - Math.atan(du * 0.95);
+        let nx = Math.sin(ang), nz = Math.cos(ang), ny = -dv * 0.36 - slope;
+        const nl = Math.hypot(nx, ny, nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        const diff = Math.max(0, nx * -0.66 + ny * -0.36 + nz * 0.66);
+        const hz = Math.max(0, nx * -0.36 + ny * -0.2 + nz * 0.91);
+        const hollow = clamp((h - 0.07) / 0.13, 0.3, 1.3);
+        let l = (Math.pow(diff, 2.1) * 0.86 + Math.pow(hz, 18) * diff * 0.5) * hollow;
+        l += Math.pow(clamp(q), 6) * 0.1; // a breath of light on the far edge
+        const o = y * width + x, i = o * 4;
+        light[o] = l;
+        const m = honeyAt(y, (n3(phi * 9, v * 6) - 0.5) * 0.9), A = tone(DARK, clamp(l)), B = tone(HONEY, clamp(l * 1.05));
+        px[i] = mix(A[0], B[0], m); px[i + 1] = mix(A[1], B[1], m); px[i + 2] = mix(A[2], B[2], m);
+        px[i + 3] = 255 * clamp((R - Math.abs(x - x0)) / 1.5);
+      }
+    }
+    g.putImageData(img, 0, 0);
+
+    // Hair on the surface: tight coils lying in every direction, lit by the bump beneath them.
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    const coil = (x, y, dir, rad, turns, run, w, style) => {
+      g.strokeStyle = style;
+      g.lineWidth = w;
+      g.beginPath();
+      const steps = Math.max(5, Math.round(turns * 9)), ph = r() * 6.28, sq = 0.45 + r() * 0.55;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, a = ph + t * turns * 6.283;
+        const along = t * run + Math.cos(a) * rad * sq, across = Math.sin(a) * rad;
+        const X = x + Math.cos(dir) * along - Math.sin(dir) * across;
+        const Y = y + Math.sin(dir) * along + Math.cos(dir) * across;
+        k ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.stroke();
+    };
+    const total = Math.round((length / width) * 5200);
+    for (let n = 0; n < total; n++) {
+      const y = r() * length, R = radius(y), q = Math.sin((r() * 2 - 1) * 1.45), x = centre(y) + q * R * 0.98;
+      const under = light[Math.round(clamp(y, 0, length - 1)) * width + Math.round(clamp(x, 0, width - 1))];
+      const l = clamp(under * (0.55 + r() * 1.5) + 0.012);
+      const m = honeyAt(y, (r() - 0.5) * 0.9), A = tone(DARK, l), B = tone(HONEY, l);
+      const dir = 1.05 + (r() - 0.5) * 2.4;
+      const style = `rgba(${mix(A[0], B[0], m) | 0},${mix(A[1], B[1], m) | 0},${mix(A[2], B[2], m) | 0},${0.25 + r() * 0.45})`;
+      coil(x, y, dir, width * (0.003 + r() * 0.008), 0.5 + r() * 1.7, width * (0.012 + r() * 0.05), width * (0.0024 + r() * 0.003), style);
+    }
+
+    // Frizz: loose coils that break the outline.
+    const fly = Math.round((length / width) * 260);
+    for (let n = 0; n < fly; n++) {
+      const y = r() * length, s = r() < 0.55 ? -1 : 1, R = radius(y);
+      const reach = Math.pow(r(), 2.6) * width * 0.05;
+      const x = centre(y) + s * (R * 0.97 + reach * 0.5);
+      const l = clamp((s < 0 ? 0.4 : 0.13) * (0.35 + r() * 0.9));
+      const m = honeyAt(y, (r() - 0.5) * 0.9), A = tone(DARK, l), B = tone(HONEY, l);
+      const style = `rgba(${mix(A[0], B[0], m) | 0},${mix(A[1], B[1], m) | 0},${mix(A[2], B[2], m) | 0},${0.22 + r() * 0.4})`;
+      coil(x, y, s < 0 ? 3.14 + (r() - 0.5) * 2 : (r() - 0.5) * 2, width * (0.006 + r() * 0.012), 0.5 + r() * 1.3, reach, width * (0.0024 + r() * 0.0026), style);
+    }
+    return c;
+  }
+
+  // Lays a texture along a curve in thin slices.
+  function drape(g, tex, pts, w, { from = 0 } = {}) {
+    const k = w / tex.width;
+    let run = from;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const d = Math.hypot(x1 - x0, y1 - y0);
+      const sy = run / k, sh = d / k;
+      if (sy + sh >= tex.height) break;
+      g.save();
+      g.translate(x0, y0);
+      g.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2);
+      g.drawImage(tex, 0, sy, tex.width, sh * 1.6, -w / 2, 0, w, d * 1.6);
+      g.restore();
+      run += d;
+    }
+  }
+
+  function shadow(g, pts, w, blur, alpha) {
+    g.save();
+    g.filter = `blur(${blur}px)`;
+    g.strokeStyle = `rgba(0,0,0,${alpha})`;
+    g.lineWidth = w;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+    g.restore();
+  }
+
+  function cuff(g, x, y, w, h) {
+    const sag = w * 0.13, l = x - w / 2, r = x + w / 2;
+    const band = (top, deep) => {
+      g.beginPath();
+      g.moveTo(l, top);
+      g.quadraticCurveTo(x, top + sag * 2, r, top);
+      g.lineTo(r, top + deep);
+      g.quadraticCurveTo(x, top + deep + sag * 2, l, top + deep);
+      g.closePath();
+    };
+    const grad = g.createLinearGradient(l, 0, r, 0);
+    [["#3a2406", 0], ["#c4862a", 0.12], ["#ffe3ab", 0.25], ["#e8a838", 0.36], ["#9a6516", 0.62], ["#3d2607", 0.88], ["#1d1203", 1]].forEach(([c, s]) => grad.addColorStop(s, c));
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.85)";
+    g.shadowBlur = w * 0.2;
+    g.shadowOffsetY = h * 0.1;
+    g.fillStyle = grad;
+    band(y, h);
+    g.fill();
+    g.shadowColor = "transparent";
+    g.fillStyle = "rgba(20,10,0,.5)";
+    band(y + h * 0.2, h * 0.045); g.fill();
+    band(y + h * 0.76, h * 0.045); g.fill();
+    g.fillStyle = "rgba(255,236,190,.35)";
+    band(y, h * 0.04); g.fill();
+    g.restore();
+  }
+
+  // One light from the upper left; everything else falls away to black.
+  function light(g, W, H, { x = 0.3, y = 0.2, reach = 1.05 } = {}) {
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    const grad = g.createRadialGradient(W * x, H * y, 0, W * x, H * y, Math.max(W, H) * reach);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.4, "#dcd6d0");
+    grad.addColorStop(0.8, "#6a635e");
+    grad.addColorStop(1, "#1c1a19");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
+  const LOOKS = {
+    small: { count: 30, width: 0.06, sway: 0.02, layers: 3, seed: 5 },
+    medium: { count: 14, width: 0.118, sway: 0.03, layers: 2, seed: 9 },
+    thick: { count: 6, width: 0.25, sway: 0.035, layers: 2, seed: 14 },
+    honey: { count: 13, width: 0.112, sway: 0.045, layers: 2, seed: 21, honey: true, ends: true },
+    twist: { pairs: 5, width: 0.125, seed: 28 },
+    cuffs: { count: 11, width: 0.128, sway: 0.03, layers: 2, seed: 33, cuffs: true },
+  };
+
+  function look(name, W, H) {
+    const o = LOOKS[name], r = rng(o.seed), out = canvas(W, H), g = out.getContext("2d");
+    g.fillStyle = "#060505";
+    g.fillRect(0, 0, W, H);
+    const w = o.width * W;
+    const texW = Math.round(clamp(w * 1.05, 60, 800));
+    const texL = Math.round((texW / w) * H * 1.35);
+    const tex = [0, 1, 2].map((i) =>
+      locTexture({ width: texW, length: texL, seed: o.seed * 10 + i, honeyFrom: o.honey ? 0.36 : 2, taper: !!o.ends }));
+
+    if (o.pairs) {
+      const dim = tex.map((s) => {
+        const d = canvas(s.width, s.height), q = d.getContext("2d");
+        q.drawImage(s, 0, 0);
+        q.globalCompositeOperation = "source-atop";
+        q.fillStyle = "rgb(5,4,4)";
+        q.fillRect(0, 0, d.width, d.height);
+        return d;
+      });
+      for (let layer = 0; layer < 2; layer++) {
+        for (let p = 0; p < o.pairs; p++) {
+          const cx = W * ((p + 0.5 + (layer ? 0 : 0.5)) / o.pairs) + (r() - 0.5) * W * 0.02;
+          const phase = r() * 6.28, wave = w * 3.9, amp = w * 0.37, step = H / 700;
+          const at = (y, s) => [cx + s * amp * Math.cos((y / wave) * 6.283 + phase) + Math.sin(y / H * 3 + p) * W * 0.012, y];
+          const mid = [];
+          for (let y = -40; y < H + 40; y += step * 8) mid.push(at(y, 0));
+          shadow(g, mid, w * 1.7, w * 0.35, 0.85);
+          for (let y = -40; y < H + 40; y += step) {
+            const front = Math.sin((y / wave) * 6.283 + phase) > 0 ? 1 : -1;
+            for (const s of [-front, front]) {
+              const z = Math.sin((y / wave) * 6.283 + phase) * s;
+              const a = at(y, s);
+              const id = (p + (s > 0 ? 0 : 1)) % 3;
+              // Level slices: tilted ones would paint over the strand in front.
+              const tilt = (s * amp * 6.283 * Math.sin((y / wave) * 6.283 + phase)) / wave;
+              const wide = w * Math.hypot(1, tilt), k = tex[id].width / w;
+              const lay = (src) => g.drawImage(src, 0, ((y + 60) * 1.12 * k) % (texL - 8), texW, step * 1.12 * k, a[0] - wide / 2, y, wide, step * 1.5);
+              lay(tex[id]);
+              // The strand sinks into shadow as it passes behind.
+              const behind = clamp(0.5 - z * 0.62);
+              if (behind > 0.02) { g.globalAlpha = behind * 0.96; lay(dim[id]); g.globalAlpha = 1; }
+            }
+          }
+        }
+        if (!layer) { g.fillStyle = "rgba(4,3,3,.66)"; g.fillRect(0, 0, W, H); }
+      }
+    } else {
+      for (let layer = 0; layer < o.layers; layer++) {
+        const order = Array.from({ length: o.count }, (_, i) => i).sort(() => r() - 0.5);
+        for (const i of order) {
+          const last = layer === o.layers - 1;
+          const x0 = W * ((i + 0.5 + (last ? 0 : 0.5 * (layer + 1))) / o.count) + (r() - 0.5) * w * 0.5;
+          const s = o.sway * W * (0.5 + r()), f = 0.7 + r() * 0.9, ph = r() * 6.28;
+          const lean = (r() - 0.5) * W * 0.07;
+          const end = o.ends ? H * (0.8 + r() * 0.24) : H * 1.05;
+          const pts = [];
+          for (let y = -30; y < end; y += Math.max(2, H / 900)) {
+            const t = y / H;
+            pts.push([x0 + Math.sin(t * 3.14 * f + ph) * s * (0.2 + t) + lean * t * t, y]);
+          }
+          shadow(g, pts.filter((_, k) => k % 8 === 0).map(([x, y]) => [x + w * 0.14, y]), w * 0.95, w * 0.3, 0.8);
+          let run = 0;
+          for (let k = 1; k < pts.length; k++) run += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+          const start = o.ends ? Math.max(0, texL * (w / texW) - run) : r() * H * 0.1;
+          drape(g, tex[i % 3], pts, w, { from: start });
+          if (o.cuffs && last && i % 3 === 1) {
+            const at = pts[Math.floor(pts.length * (0.3 + r() * 0.42))];
+            const n = 1 + Math.floor(r() * 3);
+            for (let k = 0; k < n; k++) cuff(g, at[0], at[1] + k * w * 0.46, w * 0.78, w * 0.34);
+          }
+        }
+        if (layer < o.layers - 1) { g.fillStyle = "rgba(4,3,3,.62)"; g.fillRect(0, 0, W, H); }
+      }
+    }
+    light(g, W, H, { x: 0.28, y: 0.24 });
+    return out;
+  }
+
+  function scaled(src, W) {
+    const out = canvas(W, Math.round((src.height * W) / src.width)), g = out.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, out.width, out.height);
+    return out;
+  }
+  const encode = (c, q, type = "image/webp") =>
+    new Promise((ok) => c.toBlob(async (b) => {
+      const f = new FileReader();
+      f.onload = () => ok(f.result.split(",")[1]);
+      f.readAsDataURL(b);
+    }, type, q));
+
+  let held = null;
+  window.art = {
+    async strand(opts, sizes, q) {
+      const c = locTexture(opts), out = {};
+      for (const w of sizes) out[w] = await encode(scaled(c, w), q);
+      return out;
+    },
+    drawLook(name, W, H) { held = look(name, W, H); return [held.width, held.height]; },
+    async take(w, q) { return encode(w ? scaled(held, w) : held, q); },
+    drop() { held = null; },
+  };
+</script>
