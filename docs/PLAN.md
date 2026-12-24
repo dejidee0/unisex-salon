@@ -132,4 +132,29 @@ Style Studio dominates at scale, so its allowance per visitor is the main cost c
 
 ## 8. Spike results
 
-None recorded yet.
+### Runtime, 2026-12-24
+
+| Test | Where | Result |
+|---|---|---|
+| Streaming, 11 events over 10s | Deno 2.9.10 on this PC | Pass. Events arrived one by one, not in a lump |
+| WebSocket, 20 echoes | Deno 2.9.10 on this PC | Pass. Median 12ms, worst 698ms (first one) |
+| Streaming and WebSocket | Hosted Supabase | **Not run.** Needs `SUPABASE_URL` and a signed-in Supabase CLI |
+| One-minute heartbeat overnight | Hosted Supabase | **Not run.** Same reason |
+| Image and voice | OpenAI | **Not run.** `OPENAI_API_KEY` is empty |
+
+The local run proves the code, not Supabase's network or limits.
+
+### Phase 1 designs, 2026-12-24
+
+Two directions at `/design`, checked at 390, 1440 and 3840px with `scripts/shots.mjs`: no console errors, sideways scroll, broken pictures or targets under 44px. Reduced motion holds still on all six screens (`scripts/motion.mjs`).
+
+Simulated slow phone (4x slower CPU, 1.6 Mbps, 150ms delay), local server, `scripts/perf.mjs`:
+
+| Page | LCP | CLS | JS |
+|---|---|---|---|
+| One Light home | 1.61s | 0 | 154KB |
+| One Light booking / Passion | 1.08s / 1.02s | 0 | 154KB |
+| The Parting home (4 runs) | 1.56 to 2.60s | 0 | 151KB |
+| The Parting booking / Passion | 1.24s / 0.98s | 0 | 151 / 154KB |
+
+The Parting's homepage broke the 2.5s limit once in four runs; make it safer in Phase 2. INP, a real Android phone and a Nigerian network are untested.
