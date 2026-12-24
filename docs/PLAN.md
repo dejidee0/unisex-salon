@@ -36,6 +36,10 @@ Paystack   OpenAI   Brevo   Cloudinary   LiveKit
 
 **Long jobs.** OpenAI says complex images may take up to 2 minutes, close to the Free plan's 150s limit. Generation is therefore a queued job with progress, never one long request.
 
+**Environments.** Two Supabase projects. The current one is development and holds no real customer data. Production is created before launch, on Pro. The region is chosen while the database is empty, from delay measured on a Nigerian phone. There is no local stack, because the build PC has 4 GB of memory and no Docker.
+
+**Jobs.** `pg_cron` triggers a Postgres queue. Messages and side effects are written to an outbox table in the same transaction as the change that caused them.
+
 ## 2. Data model
 
 All tables: UUID keys, `created_at`, `is_demo` where public, Row Level Security on. Money in kobo.
@@ -93,7 +97,7 @@ These are estimates, not quotes. "Visitors" means visitors per month.
 | Item | 100 | 1,000 | 5,000 | Basis |
 |---|---|---|---|---|
 | Vercel Pro | $20 | $20 | $20 | Free plan is limited to "personal or non-commercial use" |
-| Supabase Pro | $25 | $25 | $25 | Smallest instance; includes backups |
+| Supabase Pro (production) | $25 | $25 | $25 | Smallest instance; includes backups. Development stays on Free |
 | Passion text | $0.50 | $5 | $24 | 25% chat, 8 turns, about $0.019 a chat on `gpt-6.1-terra` |
 | Passion voice | $0.75 | $7.50 | $37.50 | 3% use it for 4 minutes; $0.05 a minute plus tools |
 | Style Studio | $3.60 | $36 | $180 | 15% make 4 looks at about $0.06 each |
@@ -120,8 +124,9 @@ Style Studio dominates at scale, so its allowance per visitor is the main cost c
 
 | Spike | Status | Needs |
 |---|---|---|
-| Runtime: streaming and WebSockets | See section 8 | Project URL and permission to deploy |
-| Runtime: scheduled jobs overnight | Written, not run | Project access |
+| Runtime: streaming and WebSockets | Written and approved, not deployed | `SUPABASE_URL`, and a signed-in Supabase CLI |
+| Runtime: scheduled jobs overnight | Written and approved, not run | Same |
+| Where to composite Style Studio images | Not started | The first real image from the edit spike |
 | Image edit quality | Not started | `OPENAI_API_KEY`, consented test photos |
 | Realtime voice latency | Not started | `OPENAI_API_KEY`, a phone on Nigerian mobile data |
 

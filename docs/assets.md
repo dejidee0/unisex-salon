@@ -1,7 +1,7 @@
 # Asset register
 
 Every published image needs a row here: source, model and prompt (if generated), date, licence or consent.
-The originals are kept outside the repo and nothing below has been published.
+The originals are kept outside the repo. Owner decision, 2026-12-24: publish none of them until his wife confirms which are hers and that the clients agreed.
 
 ## Supplied by the owner, 2026-12-24 (`ladyj.zip`)
 
