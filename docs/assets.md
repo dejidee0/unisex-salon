@@ -1,0 +1,26 @@
+# Asset register
+
+Every published image needs a row here: source, model and prompt (if generated), date, licence or consent.
+The originals are kept outside the repo and nothing below has been published.
+
+## Supplied by the owner, 2026-12-24 (`ladyj.zip`)
+
+18 JPEGs sent through WhatsApp, 17 unique. Longest edge is 1280px, so none can be a 4K master and none may be upscaled to pretend to be one.
+
+| File (time in name) | Content | Decision |
+|---|---|---|
+| 11.13.54 (1) | Logo on black, 1280x853 | **Use as reference.** Redraw as vector with flat gold |
+| 11.13.40 | Price list flyer: services, no prices; storefront and interior photos behind | Service names usable. Ask for the original storefront and interior photos |
+| 11.13.41, 11.13.43 | "Our service" flyer (exact duplicates) | Reference only. Contains a photo marked "Justhair_bykenny" |
+| 11.13.41 (1) | Second service flyer | Reference only. Photo sources unknown |
+| 11.13.42 | Portrait of a person in an orange headwrap, 720x1280 | **Hold.** Need to know who it is, and their consent |
+| 11.13.44 | Four copper natural-hair and braid photos | **Do not use.** One is marked "@gatagarota271" |
+| 11.13.46 | Four braid photos | **Do not use.** Marked "Chichy Beauty Empire" (mirrored) and "Justhair_bykenny" |
+| 11.13.53 | Three facial photos | **Do not use.** Another brand's name is on the headband |
+| 11.13.45, 11.13.49 (1), 11.13.51 | Loc styles, collages | **Hold.** Need proof they are the salon's work, client consent and originals |
+| 11.13.47, 11.13.48, 11.13.48 (1), 11.13.49, 11.13.52 | Cuts, colour, beard, barbing | **Hold.** Same questions |
+| 11.13.54 | Acne before and after | **Do not use.** Implies a medical result, and the source is unknown |
+
+## Generated
+
+None yet.
