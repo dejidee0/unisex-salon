@@ -1,0 +1,64 @@
+/* A curtain of locs that parts and stays parted. Transform only, so the phone's GPU does the work. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.loc {
+  --tip: var(--tip-phone);
+  --long: calc(var(--w) * 15.294);
+  position: absolute;
+  left: calc(var(--x) * 1% - var(--w) / 2);
+  top: calc(var(--tip) - var(--long));
+  width: var(--w);
+  height: var(--long);
+  max-width: none;
+  transform-origin: 50% calc(var(--long) - var(--tip));
+  filter: brightness(var(--lit));
+  animation: part 1900ms var(--ease-settle) both;
+  animation-delay: calc(var(--i) * 38ms + 160ms);
+}
+
+@media (min-width: 48rem) {
+  .loc {
+    --tip: var(--tip-wide);
+  }
+}
+
+@keyframes part {
+  from {
+    transform: translateX(var(--shut)) rotate(0deg);
+  }
+  42% {
+    transform: translateX(calc(var(--shut) * 0.12)) rotate(calc(var(--lean) * 2.6));
+  }
+  to {
+    transform: translateX(0) rotate(var(--lean));
+  }
+}
+
+/* A new picture opens from its own centre parting. */
+.reveal {
+  animation: open 700ms var(--ease-draw) both;
+}
+
+@keyframes open {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc,
+  .reveal {
+    animation: none;
+  }
+  .loc {
+    transform: rotate(var(--lean));
+  }
+}
