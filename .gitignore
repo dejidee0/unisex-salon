@@ -424,3 +424,33 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ---------------------------------------------------------------------------
+# LadyJ: secrets and local configuration. Names only live in .env.example.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+*.env.*
+!*.env.example
+appsettings.local.json
+appsettings.*.local.json
+appsettings.Local.json
+appsettings.*.Local.json
+*.pem
+*.pfx
+*.p12
+*.key
+.vercel/
+
+# Next.js / Node
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Local media masters and spike output never belong in git
+/.local/
