@@ -54,3 +54,38 @@ h3 {
 p {
   text-wrap: pretty;
 }
+
+/* The One Light headline voice: tall, condensed, high contrast. */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 62.5%;
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.012em;
+}
+
+/* A new picture opens from its own centre parting. */
+@utility part-open {
+  animation: part-open 900ms var(--ease-draw) both;
+}
+@keyframes part-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+dialog::backdrop {
+  background: var(--color-ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
