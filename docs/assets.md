@@ -23,16 +23,28 @@ The originals are kept outside the repo. Owner decision, 2026-12-24: publish non
 
 ## Drawn in code, 2026-12-24
 
-No AI model, no photo and no person involved; cost $0. These are design stand-ins until the approved images exist. Pages label them "Illustration", never "our work".
+No AI model, no photo and no person involved; cost $0. Only the strand and the three booking-step locs are still used, as a quiet accent.
 
 | File in `web/public` | What | How |
 |---|---|---|
 | `art/strand-*`, `art/loc-1..3-*` | Loc textures for The Strand | `node scripts/art/render.mjs final strand loc-1 loc-2 loc-3` |
-| `art/look-*` (small, medium, thick, honey, twist, cuffs) | Six loc close-ups, drawn natively at 3072x3840 | `node scripts/art/render.mjs final <name>`; masters in `.local/art/masters`, not in git |
 | `brand/logo.svg` | Logo as a vector, flat gold and off-white | Traced from the owner's 11.13.54 (1) JPEG |
 
-The figure in the logo wears braids, not locs. Ask the owner whether to redraw the hair.
+The figure in the logo wears braids. The owner decided to keep it exactly as it is.
 
-## AI-generated
+## AI-generated, 2026-12-24
 
-None yet: `OPENAI_API_KEY` is not set. For each image, record the model, full prompt, date, size, cost and the owner's approval.
+58 pictures from `gpt-image-2.6-sunburst`, at 2160x3840 or 3840x2160. Cost: **$5.90** of a $10 budget. Prompt, date, size and cost of each: `image-ledger.jsonl`. 47 are in the site; the rest are a test, two retakes and unused shots.
+
+- Every person is invented. No real person, client or photo was used as a reference.
+- Shown as "AI style inspiration", in words beside the picture and in its alt text. The four journey pictures say "Illustration".
+- Hands at work are never described as the owner's wife's hands.
+- 4K masters stay in `.local/images/masters` on the owner's PC, not in git. **Keep a copy somewhere else.**
+- Each was looked over once at reduced size, and one at full zoom.
+- **Not yet approved by the owner's wife.** Needed before launch.
+
+Remake the web sizes with `node scripts/images/export.mjs`, and the share picture and icons with `node scripts/images/brand.mjs`.
+
+## Typefaces
+
+Noto Serif Display and Fira Sans, SIL Open Font License, licences beside the files in `web/src/fonts`.

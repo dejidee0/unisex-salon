@@ -1,6 +1,6 @@
 # Plan
 
-Status: Phase 0. Last updated 2026-12-24. External facts were read from the providers' pages on that date and must be rechecked before use.
+Status: Phase 1 built, Phase 2 built on local fakes for payment and email. Last updated 2026-12-25. External facts were read from the providers' pages on that date and must be rechecked before use.
 
 ## 1. Architecture
 
@@ -42,21 +42,19 @@ Paystack   OpenAI   Brevo   Cloudinary   LiveKit
 
 ## 2. Data model
 
-All tables: UUID keys, `created_at`, `is_demo` where public, Row Level Security on. Money in kobo.
+**Built** (see `supabase/migrations`). Row Level Security on, money in kobo.
 
 | Area | Tables |
 |---|---|
-| People | `profiles`, `staff`, `staff_skills`, `staff_hours`, `time_off`, `roles` |
-| Catalogue | `services`, `service_steps` (active or processing time, resource needed), `add_ons`, `looks`, `look_media` |
-| Booking | `bookings`, `booking_items`, `resources` (stylist, chair, wash station), `resource_claims`, `slot_holds`, `waitlist` |
-| Money | `payments`, `payment_events` (unique provider event), `refunds`, `ledger_entries` |
-| Shop | `products`, `variants`, `stock_moves`, `carts`, `orders`, `order_items` |
-| Passion | `conversations`, `messages`, `tool_calls`, `knowledge`, `ai_usage` |
-| Studio | `photos`, `generations`, `generation_versions`, `style_briefs` |
-| Relationship | `consents` (append only), `relationship_notes`, `outbox_messages`, `message_events`, `suppressions` |
-| Control | `settings`, `audit_log`, `job_runs` |
+| Catalogue, public to read | `service_categories`, `services` (with a processing gap for colour), `add_ons`, `looks`, `opening_hours`, `closures`, `salon_settings` |
+| People | `clients`, `team_members` (owner, stylist, front desk), `consents` (append only, exact wording) |
+| Booking | `bookings`, `resources` (stylist, chair, basin), `stylist_hours`, `resource_claims` |
+| Money | `payments`, `payment_events` (unique provider event), `refund_tasks` |
+| Control | `outbox`, `audit_log`, rate limits |
 
-**Double booking.** Each booking step claims a stylist, chair or wash station for a time range in `resource_claims`. A Postgres exclusion constraint (`resource_id WITH =, period WITH &&`) rejects any overlap, whatever the application does. Holds use the same table with an expiry, and expired holds are released inside the booking transaction. Phase 2 must prove it with 50 simultaneous requests.
+**Later phases:** shop, Passion conversations, Style Studio photos and versions, waitlist, relationship notes, loyalty.
+
+**Double booking.** Each booking step claims a stylist, chair or wash station for a time range in `resource_claims`. A Postgres exclusion constraint (`resource_id WITH =, period WITH &&`) rejects any overlap, whatever the application does. Holds use the same table for ten minutes, and expired holds are released inside the booking transaction. Proven on 2026-12-25: 50 simultaneous requests for one slot gave exactly one booking.
 
 **Payments.** The webhook verifies the signature over the raw body, stores the event under a unique key, then confirms with Paystack before changing a booking. Money arriving after a hold expires rebooks the slot if free, otherwise it opens a refund task for staff.
 
@@ -109,44 +107,37 @@ Not included: domain, Cloudinary, OTP text messages, and Paystack fees (1.5% + â
 
 Style Studio dominates at scale, so its allowance per visitor is the main cost control. Usage shares are guesses until real traffic exists.
 
-**Image production.** `gpt-image-2.6` at 1024x1536 costs $0.020 (low), $0.041 (high) or $0.165 (max) per image for output. OpenAI's table does not give a 4K price for this model, so the first 4K image will be measured before any batch is priced.
+**Image production, measured.** `gpt-image-2.6-sunburst` at 2160x3840, high quality: $0.10 each. 58 images cost **$5.90 of the $10 budget**. Per image in `image-ledger.jsonl`.
 
 ## 6. Provider decisions
 
 | Need | Choice | Why |
 |---|---|---|
 | Video | LiveKit, provisional | $0 to start, then $50 a month with 150,000 minutes included. Daily offers 10,000 free minutes. **Neither has been tested on a Nigerian mobile network; decide after that test** |
-| Voice | Compare `gpt-live-1.2` ($0.05 a minute) with `gpt-realtime-2.1` (billed by token) | Per-minute billing is easier to cap |
+| Voice | `gpt-realtime-2.1`, provisional | First sound in about 1.3s from this PC. `gpt-live-1.2` ($0.05 a minute) is easier to cap; compare in Phase 5 |
 | Text | `gpt-6.1-terra`, provisional | Choose by evaluation results, not price |
 | Images | `gpt-image-2.6-sunburst`, against `2.5-sunburst` for edits | OpenAI marks sizes above 2560x1440 as experimental for 2.5 |
 
-## 7. Phase 0 spikes
+## 7. Phase 0 spike results
 
-| Spike | Status | Needs |
-|---|---|---|
-| Runtime: streaming and WebSockets | Written and approved, not deployed | `SUPABASE_URL`, and a signed-in Supabase CLI |
-| Runtime: scheduled jobs overnight | Written and approved, not run | Same |
-| Where to composite Style Studio images | Not started | The first real image from the edit spike |
-| Image edit quality | Not started | `OPENAI_API_KEY`, consented test photos |
-| Realtime voice latency | Not started | `OPENAI_API_KEY`, a phone on Nigerian mobile data |
+| Spike | Result, 2026-12-24 |
+|---|---|
+| Streaming on hosted Supabase | Pass. 11 events over 10.9s, first after 2.7s |
+| WebSocket on hosted Supabase | Pass. 20 echoes, median 637ms, worst 2,289ms, while the line was busy. Measure again before voice |
+| Scheduled jobs | 19 one-minute beats, none missed. About 19 minutes, not overnight. The live jobs now give longer evidence in `cron.job_run_details` |
+| Realtime voice | `gpt-realtime-2.1`: first sound at a median of 1.26s, and it refused to invent a price. Text in, not a microphone |
+| Images | 4K portraits hold up at full zoom |
+| Face edits and where to composite | **Not done.** Needs photos of people who agreed. Phase 4 |
 
-## 8. Spike results
+The test function, its schedule and its schema have been deleted.
 
-### Runtime, 2026-12-24
+**Region.** London (`eu-west-2`). Website functions run in London too, beside the database. Public pages are served from the edge.
 
-| Test | Where | Result |
-|---|---|---|
-| Streaming, 11 events over 10s | Deno 2.9.10 on this PC | Pass. Events arrived one by one, not in a lump |
-| WebSocket, 20 echoes | Deno 2.9.10 on this PC | Pass. Median 12ms, worst 698ms (first one) |
-| Streaming and WebSocket | Hosted Supabase | **Not run.** Needs `SUPABASE_URL` and a signed-in Supabase CLI |
-| One-minute heartbeat overnight | Hosted Supabase | **Not run.** Same reason |
-| Image and voice | OpenAI | **Not run.** `OPENAI_API_KEY` is empty |
+## 8. Results
 
-The local run proves the code, not Supabase's network or limits.
+### Design directions (now merged), 2026-12-24
 
-### Phase 1 designs, 2026-12-24
-
-Two directions at `/design`, checked at 390, 1440 and 3840px with `scripts/shots.mjs`: no console errors, sideways scroll, broken pictures or targets under 44px. Reduced motion holds still on all six screens (`scripts/motion.mjs`).
+Two directions, checked at 390, 1440 and 3840px with `scripts/shots.mjs`: no console errors, sideways scroll, broken pictures or targets under 44px. Reduced motion holds still on all six screens (`scripts/motion.mjs`).
 
 Simulated slow phone (4x slower CPU, 1.6 Mbps, 150ms delay), local server, `scripts/perf.mjs`:
 
@@ -158,3 +149,35 @@ Simulated slow phone (4x slower CPU, 1.6 Mbps, 150ms delay), local server, `scri
 | The Parting booking / Passion | 1.24s / 0.98s | 0 | 151 / 154KB |
 
 The Parting's homepage broke the 2.5s limit once in four runs; make it safer in Phase 2. INP, a real Android phone and a Nigerian network are untested.
+
+### The site and booking, 2026-12-25
+
+Checked on the live address with test payments, and against the development backend.
+
+| Check | Result |
+|---|---|
+| `tests/booking.mjs` | 27 of 27. 50 requests at once gave one booking; tampered prices, late payments and closed doors covered |
+| `tests/functions.mjs` | 21 of 21. Forged, changed and repeated webhooks; two-user access; roles; flood limit |
+| `tests/journey.mjs` at 390 and 1440, and 390 on a slow network | 14 of 14 each. Booked and paid in 15 to 25s of robot time; a dropped line and a failed payment are explained |
+| `tests/desk.mjs` | 8 of 8. Walk-in, done, block time, two-step sign-in |
+| `scripts/shots.mjs` | No errors, sideways scroll, broken pictures or small targets at 390 and 1440. Home, locs, a style, booking and Passion also seen at 3840 |
+| `scripts/still.mjs` | 9 of 9. Still with reduced motion; names, alt text, headings, keyboard |
+
+A hole found and closed: Postgres lets anyone call a new function by default, so the public key could have recorded a payment. Functions are now closed unless granted by name, and a test checks the list.
+
+**Speed**, slow phone simulated as above, served locally: home 1.76 to 2.03s, locs 1.94 to 2.05s, a style 1.29 to 1.40s, booking 1.46 to 1.62s. CLS 0. JavaScript 162 to 183KB. Over the owner's phone hotspot the live site took 4 to 9s with the same slowdown on top, most of it the line itself.
+
+**Visual gate.** Scored by the builder, so treat it as a first opinion.
+
+| Screen | Before | Now | Evidence |
+|---|---|---|---|
+| Home | 5 | 9 | Four faces and "for everybody" in one view, with "Book now" on the first phone screen |
+| Service page | 5 | 9 | Desktop rows were broken; now picture, price, time and upkeep line up |
+| Styles | none | 9 | 28 people on one black wall; men and women mixed |
+| Booking | 8 | 9 | The diary is on the first screen; add-ons fold away |
+| Passion | 9 | 8 | Quiet and clear, but it only knows the price list and has no voice yet |
+| Salon desk | none | 8 | Everything in thumb reach; plain on a laptop |
+
+**Not tested:** a real Android phone, INP, a screen reader, real Paystack and Brevo, a full overnight job run.
+
+**Known network fault.** On the owner's hotspot, `api.vercel.com` and later `*.vercel.app` could not be reached at their usual addresses, while other Vercel addresses worked. `scripts/vc.sh` works around the first. Try the site on MTN, Airtel, Glo and 9mobile before launch; if it repeats, a custom domain or another edge in front may be needed.
