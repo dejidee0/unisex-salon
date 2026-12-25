@@ -37,6 +37,10 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Public by design: both are in every page the site serves. Development project.
+      NEXT_PUBLIC_SUPABASE_URL: https://rhsihmfsfxnytecwechy.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_81zxwtUkspd1GVAZrhB_cg_xCo99V5s
     defaults:
       run:
         working-directory: web
