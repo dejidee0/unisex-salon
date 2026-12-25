@@ -28,7 +28,8 @@ try {
       new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__m.lcp = e.startTime; window.__m.what = e.element?.tagName ?? ""; })).observe({ type: "largest-contentful-paint", buffered: true });
       new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__m.cls += e.value; })).observe({ type: "layout-shift", buffered: true });
     });
-    await page.goto(base + path, { waitUntil: "load", timeout: 40_000 });
+    const open = () => page.goto(base + path, { waitUntil: "load", timeout: 40_000 });
+    await open().catch(open); // This line drops often.
     await page.waitForTimeout(4000);
     const m = await page.evaluate(() => window.__m);
     const frames = await page.evaluate(() => new Promise((done) => {
