@@ -1,0 +1,7 @@
+# Vercel gets the website and nothing else.
+/*
+!/web
+web/node_modules
+web/.next
+web/.env*
+web/tsconfig.tsbuildinfo

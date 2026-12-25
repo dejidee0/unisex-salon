@@ -1,0 +1,472 @@
+{
+ "locs-w-shoulder": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-m-barrel": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-w-updo": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-m-long": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-w-honey": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-m-starter": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-w-micro": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-m-hightop": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-w-bridal": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "locs-m-ponytail": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-w-knotless": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-m-cornrows": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-w-fulani": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-m-box": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-w-updo": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "braids-m-stitch": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "barber-m-waves": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "barber-m-afro": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "barber-m-beard": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "barber-w-crop": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "barber-m-taper": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "wig-w-bob": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "wig-w-waves": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "style-w-silk": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "style-m-twists": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "colour-w-copper": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "colour-m-blonde": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "treat-w-steam": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "nails-w-hands": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "face-m-facial": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "face-w-facial": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "body-massage": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "body-wax": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "detail-locs": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "detail-loc-lengths": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "detail-braids": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "detail-nails": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "hands-locs": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "hands-braids": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "hands-clippers": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "hands-nails": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "scene-chair": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "scene-tools": {
+  "width": 3840,
+  "height": 2160,
+  "widths": [
+   960,
+   1600,
+   2560,
+   3840
+  ]
+ },
+ "journey-1": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "journey-2": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "journey-3": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ },
+ "journey-4": {
+  "width": 2160,
+  "height": 3840,
+  "widths": [
+   420,
+   760,
+   1200,
+   2160
+  ]
+ }
+}
