@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fira_Sans, Noto_Serif_Display } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "@/config/site";
 import "./globals.css";
 
-const display = Noto_Serif_Display({ subsets: ["latin"], axes: ["wdth"], variable: "--face-display" });
-const text = Fira_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--face-text" });
+// Noto Serif Display and Fira Sans, cut to what this site uses. See scripts/art/fonts.mjs.
+const display = localFont({ src: "../fonts/display.woff2", weight: "500", variable: "--face-display", adjustFontFallback: "Times New Roman" });
+const text = localFont({ src: [{ path: "../fonts/text-400.woff2", weight: "400" }, { path: "../fonts/text-500.woff2", weight: "500" }], variable: "--face-text" });
 
 const host = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL;
 const about = "Dreadlocs, braids, barbing, wigs, colour, nails and skin. A unisex salon in Nigeria for men and women.";

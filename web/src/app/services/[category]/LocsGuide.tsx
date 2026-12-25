@@ -67,8 +67,8 @@ export function LocsGuide() {
 
       <section aria-labelledby="sizes" className="grid gap-8 px-5 pt-24 md:grid-cols-2 md:gap-16 md:px-10 md:pt-40">
         <div className="relative">
-          <Photo name="detail-loc-lengths" alt="Locs close up, showing the texture" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-square w-full object-cover md:aspect-[4/5]" />
-          <p className="absolute right-3 bottom-2 text-sm">AI style inspiration</p>
+          <Photo name="detail-loc-lengths" alt="Locs close up, showing the texture" sizes="(min-width: 768px) 50vw, 96vw" className="aspect-square w-full object-cover md:aspect-[4/5]" />
+          <p className="absolute right-0 bottom-0 bg-ground px-3 py-2 text-sm">AI style inspiration</p>
         </div>
         <div className="grid content-center gap-14">
           <div>

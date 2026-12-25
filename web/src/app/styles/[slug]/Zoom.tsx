@@ -20,7 +20,7 @@ export function Zoom({ name, alt }: { name: string; alt: string }) {
         }}
         className="part-open block w-full cursor-zoom-in"
       >
-        <Photo name={name} alt={alt} first sizes="(min-width: 768px) 42vw, 100vw" className="h-[68svh] w-full object-cover object-[50%_35%] md:h-[calc(100svh-7rem)]" />
+        <Photo name={name} alt={alt} first sizes="(min-width: 768px) 42vw, 96vw" className="h-[68svh] w-full object-cover object-[50%_35%] md:h-[calc(100svh-7rem)]" />
       </button>
       <dialog ref={ref} aria-label="Large picture" onClose={() => { setOpen(false); setClose(false); }} className="m-0 h-dvh max-h-none w-full max-w-none overflow-auto overscroll-contain bg-ground">
         <button type="button" aria-label="Close" onClick={() => ref.current?.close()} className="fixed top-3 right-3 z-10 grid size-12 place-items-center bg-ground text-ink"><CloseIcon /></button>

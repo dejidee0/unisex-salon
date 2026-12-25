@@ -58,7 +58,6 @@ p {
 /* The One Light headline voice: tall, condensed, high contrast. */
 @utility display {
   font-family: var(--font-display);
-  font-stretch: 62.5%;
   font-weight: 500;
   line-height: 0.94;
   letter-spacing: -0.012em;

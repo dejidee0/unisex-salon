@@ -21,7 +21,7 @@ export default async function Services() {
         {categories.map((c, i) => (
           <section key={c.slug} id={c.slug} aria-labelledby={`${c.slug}-t`} className="scroll-mt-6 pt-16 md:grid md:grid-cols-[17rem_1fr] md:gap-12 md:pt-28">
             <Link href={`/services/${c.slug}`} tabIndex={-1} aria-hidden="true" className="mb-6 block overflow-clip md:mb-0">
-              <Photo name={c.image ?? ""} alt="" first={i === 0} sizes="(min-width: 768px) 17rem, 100vw" className="aspect-[5/4] w-full object-cover object-[50%_40%] md:aspect-[3/4]" />
+              <Photo name={c.image ?? ""} alt="" first={i === 0} sizes="(min-width: 768px) 17rem, 96vw" className="aspect-[5/4] w-full object-cover object-[50%_40%] md:aspect-[3/4]" />
             </Link>
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-8">

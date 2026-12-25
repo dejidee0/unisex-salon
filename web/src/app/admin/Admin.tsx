@@ -40,7 +40,7 @@ export function Admin({ services }: { services: { slug: string; name: string }[]
         <nav aria-label="Desk" className="flex gap-6">
           {tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)} className="min-h-12 min-w-11 border-b-2 border-transparent text-quiet aria-[current]:border-gold aria-[current]:text-ink">{label}</button>)}
         </nav>
-        <button type="button" onClick={async () => { await db.auth.signOut(); setState("out"); }} className="ml-auto min-h-12 text-sm text-quiet">Sign out {me.name}</button>
+        <button type="button" onClick={async () => { await db.auth.signOut(); setTab("today"); setState("out"); }} className="ml-auto min-h-12 text-sm text-quiet">Sign out {me.name}</button>
       </header>
       {tab === "today" && <Today services={services} me={me} />}
       {tab === "prices" && <Prices />}

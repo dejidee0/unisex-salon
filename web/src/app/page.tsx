@@ -72,7 +72,7 @@ export default async function Home() {
         <section aria-labelledby="locs" className="pt-24 md:pt-44">
           <div className="relative">
             <Photo name="hands-locs" alt="Hands retwisting a loc at the root" sizes="100vw" className="h-[62svh] w-full object-cover md:h-auto md:max-h-[86svh]" />
-            <p className="absolute right-5 bottom-3 text-sm text-ink md:right-10">AI style inspiration</p>
+            <p className="absolute right-0 bottom-0 bg-ground px-5 py-2 text-sm md:px-10">AI style inspiration</p>
           </div>
           <div className="px-5 md:px-10">
             <div className="grid gap-6 pt-8 md:grid-cols-[1.5fr_1fr] md:items-end md:gap-16 md:pt-12">

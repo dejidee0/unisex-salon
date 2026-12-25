@@ -35,8 +35,8 @@ export default async function CategoryPage({ params }: PageProps<"/services/[cat
           <Header over />
           <div className="grid md:min-h-[92svh] md:grid-cols-2">
             <div className="relative h-[62svh] md:order-2 md:h-auto">
-              <Photo name={c.image ?? ""} alt={c.name} first sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 size-full object-cover object-[50%_35%]" />
-              <p className="absolute right-5 bottom-3 text-sm md:right-10">AI style inspiration</p>
+              <Photo name={c.image ?? ""} alt={c.name} first sizes="(min-width: 768px) 50vw, 96vw" className="absolute inset-0 size-full object-cover object-[50%_35%]" />
+              <p className="absolute right-0 bottom-0 bg-ground px-5 py-2 text-sm md:px-10">AI style inspiration</p>
             </div>
             <div className="flex flex-col justify-end px-5 pt-6 md:px-10 md:pt-36 md:pb-14">
               <h1 className="display text-[18vw] md:text-[8.6vw]">{c.name}</h1>
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: PageProps<"/services/[cat
           <ul className="border-t border-line">
             {mine.map((s) => (
               <li key={s.slug} className="grid gap-5 border-b border-line py-7 md:grid-cols-[14rem_1.2fr_1fr_auto] md:items-center md:gap-10 md:py-8">
-                <Photo name={s.image ?? ""} alt={`${s.name}: ${s.detail}`} sizes="(min-width: 768px) 14rem, 100vw" className="aspect-[5/4] w-full object-cover object-[50%_42%] md:aspect-square" />
+                <Photo name={s.image ?? ""} alt={`${s.name}: ${s.detail}`} sizes="(min-width: 768px) 14rem, 96vw" className="aspect-[5/4] w-full object-cover object-[50%_42%] md:aspect-square" />
                 <div>
                   <h2 className="display text-5xl md:text-6xl">{s.name}</h2>
                   <p className="mt-2 text-quiet">{s.detail}</p>
