@@ -9,7 +9,7 @@ const phone = width === "390";
 const bypass = process.env.VERCEL_BYPASS;
 mkdirSync(".local/shots", { recursive: true });
 
-const browser = await chromium.launch({ channel: "chrome", args: ["--disable-extensions"] });
+const browser = await chromium.launch({ channel: "chrome", args: ["--disable-extensions", ...(process.env.ROUTE ? [`--host-resolver-rules=${process.env.ROUTE}`] : [])] });
 const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, timezoneId: "Europe/London", ...(bypass ? { extraHTTPHeaders: { "x-vercel-protection-bypass": bypass } } : {}) });
 context.setDefaultTimeout(25_000);
 const page = await context.newPage();
@@ -21,11 +21,11 @@ const press = (name, o = {}) => page.getByRole("button", { name, ...o }).first()
 const phoneNo = testPhone(phone ? 71 : 72);
 try {
   await cleanUp();
-  if (speed) {
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Network.enable");
-    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 300, downloadThroughput: 90_000, uploadThroughput: 40_000 });
-  }
+  // One place sets the network, so "slow" and "offline" cannot cancel each other.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  const network = (offline) => cdp.send("Network.emulateNetworkConditions", { offline, latency: speed ? 300 : 0, downloadThroughput: speed ? 90_000 : -1, uploadThroughput: speed ? 40_000 : -1 });
+  await network(false);
   const start = Date.now();
   await page.goto(`${site}/styles/barrel-back`);
   await page.getByRole("link", { name: "Book this look" }).click();
@@ -50,11 +50,11 @@ try {
   await page.getByLabel("Your name").fill("Test Client");
   await page.getByLabel("Phone number").fill(phoneNo);
 
-  await context.setOffline(true);
+  await network(true);
   await press(/Pay ₦/);
   await page.getByRole("alert").filter({ hasText: "Nothing was charged" }).waitFor();
   check("a dropped connection is explained", true);
-  await context.setOffline(false);
+  await network(false);
   await shot("details");
   await press(/Pay ₦/);
   await page.waitForURL(/\/pay\/test/);

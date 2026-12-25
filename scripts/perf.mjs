@@ -31,14 +31,14 @@ try {
     const open = () => page.goto(base + path, { waitUntil: "load", timeout: 40_000 });
     await open().catch(open); // This line drops often.
     await page.waitForTimeout(4000);
-    const m = await page.evaluate(() => window.__m);
+    const m = await page.evaluate(() => ({ ...window.__m, ttfb: performance.getEntriesByType("navigation")[0].responseStart }));
     const frames = await page.evaluate(() => new Promise((done) => {
       const gaps = []; let last = performance.now(); const start = last;
       const step = (t) => { gaps.push(t - last); last = t; window.scrollBy(0, 6); t - start < 2500 ? requestAnimationFrame(step) : done(gaps.slice(2)); };
       requestAnimationFrame(step);
     }));
     frames.sort((a, b) => a - b);
-    console.log(path, `LCP ${(m.lcp / 1000).toFixed(2)}s (${m.what})`, `CLS ${m.cls.toFixed(3)}`, `sent ${Math.round(bytes / 1024)}KB, JS ${Math.round(js / 1024)}KB`, `scroll median ${frames[frames.length >> 1].toFixed(1)}ms, worst 5% ${frames[Math.floor(frames.length * 0.95)].toFixed(1)}ms`);
+    console.log(path, `LCP ${(m.lcp / 1000).toFixed(2)}s (${m.what}), of which waiting for the first byte ${(m.ttfb / 1000).toFixed(2)}s`, `CLS ${m.cls.toFixed(3)}`, `sent ${Math.round(bytes / 1024)}KB, JS ${Math.round(js / 1024)}KB`, `scroll median ${frames[frames.length >> 1].toFixed(1)}ms, worst 5% ${frames[Math.floor(frames.length * 0.95)].toFixed(1)}ms`);
     await context.close();
   }
 } finally { await browser.close(); }

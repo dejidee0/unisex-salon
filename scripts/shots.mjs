@@ -26,7 +26,7 @@ const PAGES = [
 ];
 const SIZES = { 390: [390, 844, 2], 1440: [1440, 900, 1], 3840: [3840, 2160, 1] };
 
-const browser = await chromium.launch({ channel: "chrome", args: ["--disable-extensions"] });
+const browser = await chromium.launch({ channel: "chrome", args: ["--disable-extensions", ...(process.env.ROUTE ? [`--host-resolver-rules=${process.env.ROUTE}`] : [])] });
 let problems = 0;
 try {
   for (const width of widths.split(",")) {
